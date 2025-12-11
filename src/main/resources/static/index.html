@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Feedback</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            display: flex;
+            justify-content: center;
+            padding-top: 40px;
+        }
+
+        .container {
+            width: 450px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2d3436;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: #dfe6e9;
+            border-radius: 8px;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .tab.active {
+            background: #0984e3;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 12px;
+            display: block;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #b2bec3;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: #0984e3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #74b9ff;
+        }
+
+        .success, .error {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .success {
+            background: #55efc4;
+            color: #00695c;
+        }
+
+        .error {
+            background: #ff7675;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Student Feedback System</h2>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab(1)">Submit Feedback</div>
+        <div class="tab" onclick="switchTab(2)">Delete by ID</div>
+    </div>
+
+    <!-- Submit Feedback Tab -->
+    <div id="tab1" class="tab-content active">
+
+        <label>Name</label>
+        <input type="text" id="name">
+
+        <label>Email</label>
+        <input type="email" id="email">
+
+        <label>Course Title</label>
+        <input type="text" id="course">
+
+        <label>Feedback</label>
+        <textarea id="feedback" rows="4"></textarea>
+
+        <label>Rating</label>
+        <select id="rating">
+            <option value="1">1 - Poor</option>
+            <option value="2">2</option>
+            <option value="3">3 - Average</option>
+            <option value="4">4</option>
+            <option value="5">5 - Excellent</option>
+        </select>
+
+        <button onclick="submitFeedback()">Submit</button>
+
+        <div class="success" id="success">Feedback submitted successfully!</div>
+        <div class="error" id="error">Failed to submit feedback.</div>
+    </div>
+
+    <!-- Delete Feedback Tab -->
+    <div id="tab2" class="tab-content">
+
+        <label>Feedback ID</label>
+        <input type="number" id="deleteId" placeholder="Enter ID to delete">
+
+        <button onclick="deleteFeedback()">Delete</button>
+
+        <div class="success" id="deleteSuccess">Record deleted successfully!</div>
+        <div class="error" id="deleteError">Failed to delete record. ID may not exist.</div>
+    </div>
+
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab")[tab - 1].classList.add("active");
+
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        document.getElementById("tab" + tab).classList.add("active");
+    }
+
+    function submitFeedback() {
+        const data = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            course_title: document.getElementById("course").value,
+            feedback: document.getElementById("feedback").value,
+            rating: parseInt(document.getElementById("rating").value)
+        };
+
+        fetch("http://localhost:8080/feedback/add", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById("success").style.display = "block";
+                    document.getElementById("error").style.display = "none";
+                } else {
+                    throw new Error();
+                }
+            })
+            .catch(() => {
+                document.getElementById("error").style.display = "block";
+                document.getElementById("success").style.display = "none";
+            });
+    }
+
+    function deleteFeedback() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`http://localhost:8080/feedback/delete${id}`, {
+            method: "DELETE"
+        })
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById("deleteSuccess").style.display = "block";
+                    document.getElementById("deleteError").style.display = "none";
+                } else {
+                    throw new Error();
+                }
+            })
+            .catch(() => {
+                document.getElementById("deleteError").style.display = "block";
+                document.getElementById("deleteSuccess").style.display = "none";
+            });
+    }
+</script>
+
+</body>
+</html>
